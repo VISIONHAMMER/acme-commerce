@@ -1,0 +1,13 @@
+# Build output
+target/
+web/dist/
+web/node_modules/
+
+# Local configuration
+.env
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
