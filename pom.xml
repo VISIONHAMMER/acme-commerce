@@ -18,6 +18,9 @@
     <name>Acme Commerce</name>
     <description>Acme Commerce backend services</description>
 
+    <modules>
+        <module>legacy-erp</module>
+    </modules>
 
     <properties>
         <java.version>11</java.version>

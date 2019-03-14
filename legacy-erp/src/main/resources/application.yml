@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: legacy-erp
+  main:
+    banner-mode: "off"
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/acme}
+    username: ${SPRING_DATASOURCE_USERNAME:acme}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+
+server:
+  port: 8089
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
