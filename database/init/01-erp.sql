@@ -5,3 +5,5 @@ CREATE TABLE erp_postings (
     amount_cents BIGINT      NOT NULL CHECK (amount_cents > 0),
     posted_at    TIMESTAMP   NOT NULL DEFAULT now()
 );
+
+CREATE INDEX erp_postings_order_id_idx ON erp_postings (order_id);
