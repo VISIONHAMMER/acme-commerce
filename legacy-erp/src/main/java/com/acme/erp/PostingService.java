@@ -21,6 +21,9 @@ public class PostingService {
         if (request.getOrderId() == null || request.getOrderId().isEmpty()) {
             throw new IllegalArgumentException("orderId is required");
         }
+        if (request.getAmountCents() <= 0) {
+            throw new IllegalArgumentException("amountCents must be positive");
+        }
         Posting posting = repository.save(request.getOrderId(), request.getAmountCents());
         LOG.info("Ledger posting created");
         return posting;

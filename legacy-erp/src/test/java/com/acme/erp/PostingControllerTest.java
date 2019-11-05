@@ -33,4 +33,12 @@ class PostingControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].amountCents").value(1250));
     }
+
+    @Test
+    void returnsBadRequestForInvalidPosting() throws Exception {
+        mockMvc.perform(post("/postings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orderId\":\"order-7\",\"amountCents\":0}"))
+                .andExpect(status().isBadRequest());
+    }
 }

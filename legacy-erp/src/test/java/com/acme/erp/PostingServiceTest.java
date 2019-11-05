@@ -29,6 +29,11 @@ class PostingServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.post(request(null, 100)));
     }
 
+    @Test
+    void rejectsNonPositiveAmount() {
+        assertThrows(IllegalArgumentException.class, () -> service.post(request("order-1", 0)));
+    }
+
     private static PostingRequest request(String orderId, long amountCents) {
         PostingRequest request = new PostingRequest();
         request.setOrderId(orderId);
