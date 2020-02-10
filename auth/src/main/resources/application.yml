@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: auth
+  main:
+    banner-mode: "off"
+
+server:
+  port: 8081
+
+auth:
+  demo-user:
+    email: ${AUTH_DEMO_EMAIL:shopper@example.com}
+    password: ${AUTH_DEMO_PASSWORD:}
