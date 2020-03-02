@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: inventory
+  main:
+    banner-mode: "off"
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/acme}
+
+server:
+  port: 8087

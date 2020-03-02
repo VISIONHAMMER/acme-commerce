@@ -1,6 +1,27 @@
 version: "3.8"
 
 services:
+  auth:
+    build:
+      context: .
+      args:
+        SERVICE: auth
+    environment:
+      AUTH_DEMO_EMAIL: shopper@example.com
+      AUTH_DEMO_PASSWORD: ${AUTH_DEMO_PASSWORD}
+
+  inventory:
+    build:
+      context: .
+      args:
+        SERVICE: inventory
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/acme
+      SPRING_DATASOURCE_USERNAME: acme
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - database
+
   legacy-erp:
     build:
       context: .
@@ -14,7 +35,7 @@ services:
       - database
 
   database:
-    image: postgres:11-alpine
+    image: postgres:12-alpine
     environment:
       POSTGRES_DB: acme
       POSTGRES_USER: acme
