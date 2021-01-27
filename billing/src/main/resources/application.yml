@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: billing
+  main:
+    banner-mode: "off"
+
+server:
+  port: 8084
+
+clients:
+  reports:
+    url: ${REPORTS_URL:http://localhost:8086}

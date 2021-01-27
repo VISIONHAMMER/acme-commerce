@@ -21,6 +21,7 @@
     <modules>
         <module>auth</module>
         <module>orders</module>
+        <module>billing</module>
         <module>inventory</module>
         <module>legacy-erp</module>
     </modules>
