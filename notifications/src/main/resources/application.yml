@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: notifications
+  main:
+    banner-mode: "off"
+
+server:
+  port: 8085
+
+clients:
+  reports:
+    url: ${REPORTS_URL:http://localhost:8086}

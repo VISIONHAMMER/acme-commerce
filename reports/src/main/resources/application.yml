@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: reports
+  main:
+    banner-mode: "off"
+
+server:
+  port: 8086
