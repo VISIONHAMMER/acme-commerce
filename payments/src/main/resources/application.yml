@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: payments
+  main:
+    banner-mode: "off"
+
+server:
+  port: 8083
+
+clients:
+  billing:
+    url: ${BILLING_URL:http://localhost:8084}
+  notifications:
+    url: ${NOTIFICATIONS_URL:http://localhost:8085}
+  legacy-erp:
+    url: ${LEGACY_ERP_URL:http://localhost:8089}

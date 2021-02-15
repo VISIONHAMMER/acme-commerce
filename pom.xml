@@ -21,6 +21,7 @@
     <modules>
         <module>auth</module>
         <module>orders</module>
+        <module>payments</module>
         <module>billing</module>
         <module>notifications</module>
         <module>reports</module>
