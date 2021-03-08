@@ -1,6 +1,22 @@
 version: "3.8"
 
 services:
+  api-gateway:
+    build:
+      context: .
+      args:
+        SERVICE: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      AUTH_URL: http://auth:8080
+      ORDERS_URL: http://orders:8080
+      INVENTORY_URL: http://inventory:8080
+    depends_on:
+      - auth
+      - orders
+      - inventory
+
   auth:
     build:
       context: .
@@ -9,6 +25,60 @@ services:
     environment:
       AUTH_DEMO_EMAIL: shopper@example.com
       AUTH_DEMO_PASSWORD: ${AUTH_DEMO_PASSWORD}
+
+  orders:
+    build:
+      context: .
+      args:
+        SERVICE: orders
+    environment:
+      PAYMENTS_URL: http://payments:8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/acme
+      SPRING_DATASOURCE_USERNAME: acme
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - payments
+      - database
+
+  payments:
+    build:
+      context: .
+      args:
+        SERVICE: payments
+    environment:
+      BILLING_URL: http://billing:8080
+      NOTIFICATIONS_URL: http://notifications:8080
+      LEGACY_ERP_URL: http://legacy-erp:8080
+    depends_on:
+      - billing
+      - notifications
+      - legacy-erp
+
+  billing:
+    build:
+      context: .
+      args:
+        SERVICE: billing
+    environment:
+      REPORTS_URL: http://reports:8080
+    depends_on:
+      - reports
+
+  notifications:
+    build:
+      context: .
+      args:
+        SERVICE: notifications
+    environment:
+      REPORTS_URL: http://reports:8080
+    depends_on:
+      - reports
+
+  reports:
+    build:
+      context: .
+      args:
+        SERVICE: reports
 
   inventory:
     build:
@@ -35,7 +105,7 @@ services:
       - database
 
   database:
-    image: postgres:12-alpine
+    image: postgres:13-alpine
     environment:
       POSTGRES_DB: acme
       POSTGRES_USER: acme

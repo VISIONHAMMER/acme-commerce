@@ -2,12 +2,11 @@
 
 Backend services for the Acme online store.
 
-## Modules
+## Running locally
 
-- `legacy-erp`: posts paid orders to the ERP ledger
-
-## Build
-
+```bash
+./mvnw package -DskipTests
+POSTGRES_PASSWORD=... AUTH_DEMO_PASSWORD=... docker compose up --build
 ```
-mvn package
-```
+
+The gateway listens on http://localhost:8080.

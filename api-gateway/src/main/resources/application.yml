@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: api-gateway
+  main:
+    banner-mode: "off"
+
+server:
+  port: 8080
+
+clients:
+  auth:
+    url: ${AUTH_URL:http://localhost:8081}
+  orders:
+    url: ${ORDERS_URL:http://localhost:8082}
+  inventory:
+    url: ${INVENTORY_URL:http://localhost:8087}
