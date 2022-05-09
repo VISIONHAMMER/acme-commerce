@@ -13,4 +13,6 @@ INSERT INTO products (sku, name, price, stock, listed) VALUES
     ('ACME-CAP-03',    'Canvas cap',        18.75,  65, TRUE),
     ('ACME-BAG-04',    'Tote bag',           8.75, 200, TRUE),
     ('ACME-BTL-05',    'Steel bottle',      21.25,  80, TRUE),
-    ('ACME-NTB-06',    'Dot-grid notebook',  6.50, 150, TRUE);
+    ('ACME-NTB-06',    'Dot-grid notebook',  6.50, 150, TRUE),
+    -- Not shown in the storefront; sold through partner promotions only.
+    ('ACME-GIFT-1999', 'Gift card',         19.99, 999, FALSE);
