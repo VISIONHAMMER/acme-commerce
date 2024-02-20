@@ -1,0 +1,20 @@
+# Each team reviews changes to the code it owns.
+# Teams are listed in docs/architecture.md.
+
+/api-gateway/           @acme-commerce/platform
+/auth/                  @acme-commerce/platform
+/orders/                @acme-commerce/checkout
+/billing/               @acme-commerce/finance
+/reports/               @acme-commerce/finance
+/legacy-erp/            @acme-commerce/finance
+/notifications/         @acme-commerce/customer-comms
+/inventory/             @acme-commerce/storefront
+/search/                @acme-commerce/storefront
+/web/                   @acme-commerce/storefront
+
+/database/              @acme-commerce/platform
+/.github/               @acme-commerce/platform
+/.mvn/                  @acme-commerce/platform
+/pom.xml                @acme-commerce/platform
+/Dockerfile             @acme-commerce/platform
+/docker-compose.yml     @acme-commerce/platform
