@@ -13,8 +13,10 @@
 /web/                   @acme-commerce/storefront
 
 /database/              @acme-commerce/platform
+/docker/                @acme-commerce/platform
 /.github/               @acme-commerce/platform
 /.mvn/                  @acme-commerce/platform
 /pom.xml                @acme-commerce/platform
 /Dockerfile             @acme-commerce/platform
 /docker-compose.yml     @acme-commerce/platform
+/Makefile               @acme-commerce/platform

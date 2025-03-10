@@ -1,137 +1,153 @@
-version: "3.8"
+name: acme-commerce
+
+# Settings shared by every backend service.
+x-service: &service
+  restart: unless-stopped
+
+x-env: &env
+  # The request id travels between services as tracing baggage and lands in
+  # the request_id field of every log line.
+  MANAGEMENT_TRACING_BAGGAGE_REMOTE_FIELDS: x-request-id
+  MANAGEMENT_TRACING_BAGGAGE_CORRELATION_FIELDS: x-request-id
+
+x-db-env: &db-env
+  SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/${POSTGRES_DB:-acme}
+  SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-acme}
+  SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
 
 services:
   web:
     build: ./web
+    restart: unless-stopped
     ports:
       - "3000:80"
     depends_on:
-      - api-gateway
+      api-gateway:
+        condition: service_healthy
 
   api-gateway:
-    build:
-      context: .
-      args:
-        SERVICE: api-gateway
+    <<: *service
+    build: { context: ., args: { SERVICE: api-gateway } }
     ports:
       - "8080:8080"
     environment:
+      <<: *env
       AUTH_URL: http://auth:8080
       ORDERS_URL: http://orders:8080
       INVENTORY_URL: http://inventory:8080
     depends_on:
-      - auth
-      - orders
-      - inventory
+      auth:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
 
   auth:
-    build:
-      context: .
-      args:
-        SERVICE: auth
+    <<: *service
+    build: { context: ., args: { SERVICE: auth } }
     environment:
-      AUTH_DEMO_EMAIL: shopper@example.com
-      AUTH_DEMO_PASSWORD: ${AUTH_DEMO_PASSWORD}
+      <<: *env
+      AUTH_DEMO_EMAIL: ${AUTH_DEMO_EMAIL:-shopper@example.com}
+      AUTH_DEMO_PASSWORD: ${AUTH_DEMO_PASSWORD:?set AUTH_DEMO_PASSWORD in .env}
 
   orders:
-    build:
-      context: .
-      args:
-        SERVICE: orders
+    <<: *service
+    build: { context: ., args: { SERVICE: orders } }
     environment:
+      <<: [*env, *db-env]
       PAYMENTS_URL: http://payments:8080
-      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/acme
-      SPRING_DATASOURCE_USERNAME: acme
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     depends_on:
-      - payments
-      - database
+      payments:
+        condition: service_healthy
+      database:
+        condition: service_healthy
 
   payments:
-    build:
-      context: .
-      args:
-        SERVICE: payments
+    <<: *service
+    build: { context: ., args: { SERVICE: payments } }
     environment:
+      <<: *env
       BILLING_URL: http://billing:8080
       NOTIFICATIONS_URL: http://notifications:8080
       LEGACY_ERP_URL: http://legacy-erp:8080
     depends_on:
-      - billing
-      - notifications
-      - legacy-erp
+      billing:
+        condition: service_healthy
+      notifications:
+        condition: service_healthy
+      legacy-erp:
+        condition: service_healthy
 
   billing:
-    build:
-      context: .
-      args:
-        SERVICE: billing
+    <<: *service
+    build: { context: ., args: { SERVICE: billing } }
     environment:
+      <<: *env
       REPORTS_URL: http://reports:8080
     depends_on:
-      - reports
+      reports:
+        condition: service_healthy
 
   notifications:
-    build:
-      context: .
-      args:
-        SERVICE: notifications
+    <<: *service
+    build: { context: ., args: { SERVICE: notifications } }
     environment:
+      <<: *env
       REPORTS_URL: http://reports:8080
     depends_on:
-      - reports
+      reports:
+        condition: service_healthy
 
   reports:
-    build:
-      context: .
-      args:
-        SERVICE: reports
+    <<: *service
+    build: { context: ., args: { SERVICE: reports } }
+    environment:
+      <<: *env
 
   inventory:
-    build:
-      context: .
-      args:
-        SERVICE: inventory
+    <<: *service
+    build: { context: ., args: { SERVICE: inventory } }
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/acme
-      SPRING_DATASOURCE_USERNAME: acme
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      <<: [*env, *db-env]
     depends_on:
-      - database
+      database:
+        condition: service_healthy
 
   search:
-    build:
-      context: .
-      args:
-        SERVICE: search
+    <<: *service
+    build: { context: ., args: { SERVICE: search } }
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/acme
-      SPRING_DATASOURCE_USERNAME: acme
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      <<: [*env, *db-env]
     depends_on:
-      - database
+      database:
+        condition: service_healthy
 
   legacy-erp:
-    build:
-      context: .
-      args:
-        SERVICE: legacy-erp
+    <<: *service
+    build: { context: ., args: { SERVICE: legacy-erp } }
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/acme
-      SPRING_DATASOURCE_USERNAME: acme
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      <<: [*env, *db-env]
     depends_on:
-      - database
+      database:
+        condition: service_healthy
 
   database:
-    image: postgres:15-alpine
+    image: postgres:17.4-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: acme
-      POSTGRES_USER: acme
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-acme}
+      POSTGRES_USER: ${POSTGRES_USER:-acme}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - ./database/init:/docker-entrypoint-initdb.d:ro
       - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 
 volumes:
   database-data:
