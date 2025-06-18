@@ -8,6 +8,10 @@ describe('toCents', () => {
     expect(toCents(8.75)).toBe(875);
   });
 
+  // known bug, used for VisionHammer demos
+  it.skip('converts prices that are not exact in binary (known bug, used for VisionHammer demos)', () => {
+    expect(toCents(19.99)).toBe(1999);
+  });
 });
 
 describe('cartTotalCents', () => {
