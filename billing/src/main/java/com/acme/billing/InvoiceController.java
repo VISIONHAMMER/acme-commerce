@@ -38,7 +38,7 @@ public class InvoiceController {
     public ProblemDetail totalMismatch(InvoiceTotalMismatchException e) {
         log.error("Invoice rejected", kv("order_id", e.getOrderId()), kv("expected_cents", e.getExpectedCents()),
                 kv("invoiced_cents", e.getInvoicedCents()), e);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
     }
 
     @ExceptionHandler(DownstreamException.class)
