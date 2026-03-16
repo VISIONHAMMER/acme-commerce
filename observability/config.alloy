@@ -1,0 +1,91 @@
+// Reads the logs of the Acme Commerce containers and ships them over OTLP/HTTP.
+// Destination and credentials come from VH_LOGS_ENDPOINT and VH_LOGS_TOKEN.
+
+discovery.docker "containers" {
+	host = "unix:///var/run/docker.sock"
+}
+
+// Keep only containers labelled com.acme.logs=true and name them after their
+// compose service (orders, payments, legacy-erp, ...).
+discovery.relabel "acme" {
+	targets = discovery.docker.containers.targets
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_acme_logs"]
+		regex         = "true"
+		action        = "keep"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+		target_label  = "service"
+	}
+}
+
+loki.source.docker "acme" {
+	host          = "unix:///var/run/docker.sock"
+	targets       = discovery.relabel.acme.output
+	relabel_rules = discovery.relabel.acme.rules
+	forward_to    = [loki.process.json.receiver]
+}
+
+// Services log one JSON object per line. Promote the fields used for grouping
+// and correlation to labels, and keep message plus stack trace as the line.
+loki.process "json" {
+	forward_to = [otelcol.receiver.loki.default.receiver]
+
+	stage.json {
+		expressions = {
+			level       = "level",
+			message     = "message",
+			stack_trace = "stack_trace",
+			request_id  = "request_id",
+			trace_id    = "trace_id",
+		}
+	}
+
+	stage.template {
+		source   = "line"
+		template = "{{ if .message }}{{ .message }}{{ if .stack_trace }}\n{{ .stack_trace }}{{ end }}{{ else }}{{ .Entry }}{{ end }}"
+	}
+
+	stage.labels {
+		values = {
+			level      = "",
+			request_id = "",
+			trace_id   = "",
+		}
+	}
+
+	stage.static_labels {
+		values = {
+			environment = "demo",
+			project     = "acme-commerce",
+		}
+	}
+
+	stage.output {
+		source = "line"
+	}
+}
+
+otelcol.receiver.loki "default" {
+	output {
+		logs = [otelcol.exporter.otlphttp.vh.input]
+	}
+}
+
+otelcol.auth.bearer "vh" {
+	token = sys.env("VH_LOGS_TOKEN")
+}
+
+otelcol.exporter.otlphttp "vh" {
+	encoding = "json"
+
+	client {
+		endpoint = sys.env("VH_LOGS_ENDPOINT")
+		auth     = otelcol.auth.bearer.vh.handler
+	}
+
+	logs_endpoint = sys.env("VH_LOGS_ENDPOINT")
+}

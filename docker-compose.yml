@@ -3,6 +3,8 @@ name: acme-commerce
 # Settings shared by every backend service.
 x-service: &service
   restart: unless-stopped
+  labels:
+    com.acme.logs: "true"
 
 x-env: &env
   # The request id travels between services as tracing baggage and lands in
@@ -19,6 +21,8 @@ services:
   web:
     build: ./web
     restart: unless-stopped
+    labels:
+      com.acme.logs: "true"
     ports:
       - "3000:80"
     depends_on:
@@ -133,7 +137,7 @@ services:
         condition: service_healthy
 
   database:
-    image: postgres:17.4-alpine
+    image: postgres:18.2-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-acme}
@@ -141,13 +145,32 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
       - ./database/init:/docker-entrypoint-initdb.d:ro
-      - database-data:/var/lib/postgresql/data
+      - database-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
 
+  # Ships container logs to the log destination. Start with:
+  #   docker compose --profile observability up -d
+  alloy:
+    image: grafana/alloy:v1.23.0
+    profiles: ["observability"]
+    restart: unless-stopped
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    environment:
+      VH_LOGS_ENDPOINT: ${VH_LOGS_ENDPOINT:-}
+      VH_LOGS_TOKEN: ${VH_LOGS_TOKEN:-}
+    volumes:
+      - ./observability/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
 
 volumes:
   database-data:
+  alloy-data:
