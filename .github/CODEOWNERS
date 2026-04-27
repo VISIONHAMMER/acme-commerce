@@ -15,6 +15,7 @@
 /database/              @acme-commerce/platform
 /docker/                @acme-commerce/platform
 /observability/         @acme-commerce/platform
+/scripts/               @acme-commerce/platform
 /docs/                  @acme-commerce/platform
 /.github/               @acme-commerce/platform
 /.mvn/                  @acme-commerce/platform

@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help build test test-backend test-frontend up down logs
+.PHONY: help build test test-backend test-frontend up down logs traffic
 
 help: ## Show the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -30,3 +30,5 @@ down: ## Stop the stack
 logs: ## Follow the logs of every service
 	docker compose logs -f
 
+traffic: .env ## Send storefront traffic for TRAFFIC_DURATION_SECONDS (FAULTS=on adds failing orders)
+	./scripts/traffic.sh
