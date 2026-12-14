@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-.PHONY: help build test test-backend test-frontend up down logs traffic
+.PHONY: help build test test-backend test-frontend up down logs traffic reset-demo
 
 help: ## Show the available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -32,3 +32,6 @@ logs: ## Follow the logs of every service
 
 traffic: .env ## Send storefront traffic for TRAFFIC_DURATION_SECONDS (FAULTS=on adds failing orders)
 	./scripts/traffic.sh
+
+reset-demo: ## Open a branch that restores the demo-baseline tag (see README)
+	./scripts/reset-demo.sh
