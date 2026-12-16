@@ -59,12 +59,55 @@ jobs:
           npm ci --no-audit --no-fund
           npm test
 
+  # Fails only on vulnerabilities this pull request introduces: the base branch
+  # and the pull request are scanned and the results compared.
   security-scan:
     name: Security scan
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
-          fail-on-severity: low
+          fetch-depth: 0
+      - name: Check out the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git checkout "origin/$BASE_REF"
+      - name: Scan the base branch
+        id: scan-base
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        continue-on-error: true
+        with:
+          scan-args: |-
+            --format=json
+            --output=base-results.json
+            -r
+            ./
+      - name: Check out the pull request
+        run: git checkout -f "$GITHUB_SHA"
+      - name: Scan the pull request
+        id: scan-head
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        continue-on-error: true
+        with:
+          scan-args: |-
+            --format=json
+            --output=head-results.json
+            -r
+            ./
+      - name: Make sure both scans completed
+        run: |
+          for file in base-results.json head-results.json; do
+            if [ ! -s "$file" ]; then
+              echo "::error::The scan did not produce $file, so the results cannot be compared."
+              exit 1
+            fi
+          done
+      - name: Report new vulnerabilities
+        uses: google/osv-scanner-action/osv-reporter-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --old=base-results.json
+            --new=head-results.json
+            --gh-annotations=true
+            --fail-on-vuln=true
