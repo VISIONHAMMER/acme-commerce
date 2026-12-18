@@ -1,6 +1,6 @@
 # Runtime image shared by every backend service.
 # Build the jars first (make build), then: docker build --build-arg SERVICE=orders .
-FROM eclipse-temurin:21.0.13.1_2-jre-noble
+FROM eclipse-temurin:17.0.21.1_2-jre-noble
 
 ARG SERVICE
 RUN test -n "$SERVICE" \
